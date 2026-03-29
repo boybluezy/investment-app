@@ -1,16 +1,14 @@
-import { connectDB } from "@/lib/mongodb";
-import Investment from "@/models/Investment";
-import { NextResponse } from "next/server";
-
-export async function POST(req: Request) {
-  await connectDB();
-  const data = await req.json();
-  const investment = await Investment.create(data);
-  return NextResponse.json(investment);
-}
+// app/api/investments/route.ts
+import clientPromise from "@/lib/mongodb";
+import { Investment } from "@/models/Investment";
 
 export async function GET() {
-  await connectDB();
-  const investments = await Investment.find();
-  return NextResponse.json(investments);
+  try {
+    const client = await clientPromise;
+    const db = client.db("investmentDB");
+    const investments = await db.collection("investments").find().toArray();
+    return new Response(JSON.stringify(investments), { status: 200 });
+  } catch (error) {
+    return new Response("Error fetching investments", { status: 500 });
+  }
 }

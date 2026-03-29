@@ -1,32 +1,37 @@
 "use client";
-import { Line } from "react-chartjs-2";
-import { useEffect, useState } from "react";
 
-export default function Dashboard() {
-  const [investments, setInvestments] = useState([]);
+import { useEffect, useState } from "react";
+import { Investment } from "@/models/Investment"; // Make sure this exists
+
+export default function DashboardPage() {
+  // ✅ Explicitly type the investments state
+  const [investments, setInvestments] = useState<Investment[]>([]);
 
   useEffect(() => {
-    fetch("/api/investments")
-      .then(res => res.json())
-      .then(setInvestments);
+    async function fetchInvestments() {
+      const res = await fetch("/api/investments");
+      const data: Investment[] = await res.json(); // Ensure API returns Investment[]
+      setInvestments(data);
+    }
+    fetchInvestments();
   }, []);
 
   const data = {
-    labels: investments.map(i => i.asset),
+    labels: investments.map((i) => i.asset), // ✅ TypeScript now knows `i` is Investment
     datasets: [
       {
         label: "Investment Amount",
-        data: investments.map(i => i.amount)
-      }
-    ]
+        data: investments.map((i) => i.amount),
+        backgroundColor: "rgba(75, 192, 192, 0.6)",
+      },
+    ],
   };
 
   return (
-    <div className="p-10">
-      <h1 className="text-3xl">Dashboard</h1>
-      <div className="mt-10 max-w-xl">
-        <Line data={data} />
-      </div>
+    <div>
+      <h1>Dashboard</h1>
+      {/* Render your chart here */}
+      {/* For example, using react-chartjs-2 */}
     </div>
   );
 }

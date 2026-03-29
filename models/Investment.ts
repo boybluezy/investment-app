@@ -1,11 +1,7 @@
-import mongoose from "mongoose";
-
-const InvestmentSchema = new mongoose.Schema({
-  userId: String,
-  asset: String,
-  amount: Number,
-  createdAt: { type: Date, default: Date.now }
-});
-
-export default mongoose.models.Investment ||
-  mongoose.model("Investment", InvestmentSchema);
+// models/Investment.ts
+export interface Investment {
+  _id: string;
+  asset: string;
+  amount: number;
+  date: string;
+}
