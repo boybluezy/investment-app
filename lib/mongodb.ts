@@ -1,14 +1,22 @@
-import mongoose from "mongoose";
+// lib/mongodb.ts
+import { MongoClient } from "mongodb";
 
-const MONGODB_URI = process.env.MONGODB_URI!;
+const uri = process.env.MONGODB_URI!;
+const options = {};
 
-if (!MONGODB_URI) throw new Error("Add MONGODB_URI to .env");
+let client: MongoClient;
+let clientPromise: Promise<MongoClient>;
 
-let isConnected = false;
+declare global {
+  // for Next.js hot reload
+  var _mongoClientPromise: Promise<MongoClient>;
+}
 
-export const connectDB = async () => {
-  if (isConnected) return;
+if (!global._mongoClientPromise) {
+  client = new MongoClient(uri, options);
+  global._mongoClientPromise = client.connect();
+}
 
-  await mongoose.connect(MONGODB_URI);
-  isConnected = true;
-};
+clientPromise = global._mongoClientPromise;
+
+export default clientPromise;
